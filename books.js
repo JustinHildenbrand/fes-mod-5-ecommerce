@@ -1,5 +1,3 @@
-// 29:44
-
 function renderBooks(filter) {
   const booksWrapper = document.querySelector(".books");
 
@@ -9,10 +7,16 @@ function renderBooks(filter) {
 
   switch (filter) {
     case "LOW_TO_HIGH":
-      books.sort((a, b) => a.originalPrice - b.originalPrice);
+      books.sort(
+        (a, b) =>
+          (a.salePrice || a.originalPrice) - (b.salePrice || b.originalPrice),
+      );
       break;
     case "HIGH_TO_LOW":
-      books.sort((a, b) => b.originalPrice - a.originalPrice);
+      books.sort(
+        (a, b) =>
+          (b.salePrice || b.originalPrice) - (a.salePrice || a.originalPrice),
+      );
       break;
     case "RATING":
       books.sort((a, b) => b.rating - a.rating);
@@ -31,13 +35,20 @@ function renderBooks(filter) {
       ${ratingsHTML(book.rating)}
     </div>
     <div class="book__price">
-      <span class="book__price--normal">$${book.originalPrice.toFixed(2)}</span> ${book.salePrice === null ? "Sold Out!" : "$" + book.salePrice.toFixed(2)}
+      ${priceHTML(book.originalPrice, book.salePrice)}
     </div>
   </div>
   `;
   });
 
   booksWrapper.innerHTML = booksHTML.join("");
+}
+
+function priceHTML(originalPrice, salePrice) {
+  if (salePrice) {
+    return `<span class="book__price--normal">$${originalPrice.toFixed(2)}</span> $${salePrice.toFixed(2)}`;
+  }
+  return `$${originalPrice.toFixed(2)}`;
 }
 
 function ratingsHTML(rating) {
